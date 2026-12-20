@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const {supportScope,turnLanguage,uniqueAdvice}=require('../domain/knowledge/turn-policy.cjs');
+const isEnglishQuery=text=>/^Does /.test(text); // Synthetic language detector for the standalone policy test.
+const h=content=>[{role:'user',content},{role:'assistant',content:'Which model?'},{role:'user',content:'VP210'}];
+const history=h('处理器支持意大利语吗');
+assert.equal(turnLanguage('VP210',history,'en',isEnglishQuery),'zh');
+assert.equal(turnLanguage('VP210',h('Does this processor support Italian?'),'zh',isEnglishQuery),'en');
+assert.equal(turnLanguage('VP210',[],'en',isEnglishQuery),'en');
+const scope=supportScope('VP210',history,[]);
+const ppt={name:'Magic player2.2.pptx',text:'意大利语'};
+assert(!scope.accepts(ppt));
+assert(scope.accepts({...ppt,modelIds:['HD-VP210']}));
+assert(!scope.accepts({...ppt,text:'VP210H'}));
+assert(scope.accepts({name:'产品特性表'}));
+assert(supportScope('MagicPlayer 支持意大利语吗',[],['HD-VP210']).accepts(ppt));
+assert.deepEqual(uniqueAdvice('请联系销售定制语言包',['请咨询技术支持定制语言包','备份配置']),['备份配置']);
+const {scopeAnswer}=require('../domain/knowledge/turn-policy.cjs');
+const out={status:'answer',reply:'意大利语',evidence:[{modelIds:['HD-VP210'],text:'参数'}]};
+assert.match(scopeAnswer('VP210','处理器支持意大利语吗',out,false).reply,/不支持意大利语/);
+assert.equal(scopeAnswer('VP210','处理器支持意大利语吗',{...out,evidence:[{name:'VP210',text:'支持意大利语'}]},false).reply,'意大利语');
+const files=['VP210','VP210S','VP210H'].map(name=>({name:name+'规格书',download:'file'}));
+assert.deepEqual(scopeAnswer('发VP210规格书','',{status:'answer',results:files},false).results,[files[0]]);
+assert(!supportScope('Do your processors support Italian?',[],[]).accepts(ppt));
+assert.equal(scopeAnswer('Do your processors support Italian?','',out,true).status,'clarify');
