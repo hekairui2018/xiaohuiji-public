@@ -21,4 +21,4 @@ assert.equal(scopeAnswer('VP210','处理器支持意大利语吗',{...out,eviden
 const files=['VP210','VP210S','VP210H'].map(name=>({name:name+'规格书',download:'file'}));
 assert.deepEqual(scopeAnswer('发VP210规格书','',{status:'answer',results:files},false).results,[files[0]]);
 assert(!supportScope('Do your processors support Italian?',[],[]).accepts(ppt));
-assert.equal(scopeAnswer('Do your processors support Italian?','',out,true).status,'clarify');
+assert.equal(scopeAnswer('Do your processors support Italian?','',out,true).status,'answer');

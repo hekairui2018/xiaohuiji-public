@@ -24,7 +24,7 @@ function supportScope(message,history,models){
   const title=names(row.name);
   if(title.some(n=>named.includes(n)))return true;
   if(!language)return true;
-  if(declared.length)return false;
+  if(ids.length&&declared.length)return false;
   if(!title.length)return true;
   const tokens=String(row.text||'').toUpperCase().match(/[A-Z]+\d+[A-Z0-9]*/g)||[];
   return ids.some(id=>tokens.includes(id));
@@ -47,9 +47,6 @@ const modelTokens=s=>[...new Set((String(s||'').toUpperCase().match(/[A-Z]{1,8}\
 function scopeAnswer(message,previous,out,en){
  if(!out||out.status!=='answer'||out.error)return out;
  const ids=modelTokens(message);
- if(!ids.length&&/处理器|processors?\b/i.test(message)&&/支持|support|available/i.test(message)&&/语言|意大利语|法语|日语|德语|西班牙语|葡萄牙语|韩语|俄语|阿拉伯语|italian|language|french|german|spanish|korean|russian|portuguese|arabic|japanese/i.test(message)&&!out.fileRequired&&!/哪些|哪款|推荐|系列|全部|所有|比较|软件|播放器|which|recommend|series|compare|software|player|hdset|[，,;\n]/i.test(message)&&message.length<85){
-  return {...out,status:'clarify',reply:en?'Which processor model are you using? Language support varies by model.':'请问您用的是哪款处理器？不同型号支持的界面语言可能不同。',results:[],claims:[]};
- }
  if(ids.length!==1)return out;
  const id=ids[0],family=id.match(/^[A-Z]+\d+/)[0];
  const exact=s=>modelTokens(s).includes(id);
